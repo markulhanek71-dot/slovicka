@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DE Slovíčka">
+<title>Deutsch für Mechaniker</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --card: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9b9b97;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --amber: #EF9F27;
+    --red: #E24B4A;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --card: #252523;
+      --border: rgba(255,255,255,0.1);
+      --text: #f0efe8;
+      --text2: #a0a09a;
+      --text3: #606060;
+      --green-light: #0a3326;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 2rem; }
+  .topbar { background: var(--green-dark); color: #fff; padding: 1rem 1.25rem 0.75rem; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
+  .topbar h1 { font-size: 17px; font-weight: 600; flex: 1; }
+  .topbar small { font-size: 12px; opacity: 0.7; }
+  .tabs-scroll { overflow-x: auto; white-space: nowrap; padding: 10px 12px; background: var(--card); border-bottom: 0.5px solid var(--border); -webkit-overflow-scrolling: touch; }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
+  .tab { display: inline-block; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; background: transparent; color: var(--text2); margin-right: 6px; font-family: inherit; transition: all 0.15s; }
+  .tab.active { background: var(--green-light); color: var(--green-dark); border-color: var(--green); font-weight: 500; }
+  .main { padding: 12px; max-width: 500px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 1.25rem; margin-bottom: 12px; }
+  .word-box { text-align: center; padding: 1.5rem 1rem; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .de-word { font-size: 30px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .cz-word { font-size: 21px; color: var(--text2); min-height: 30px; transition: opacity 0.3s; }
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .pb { flex: 1; height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .pb-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.4s; }
+  .pb-text { font-size: 12px; color: var(--text3); min-width: 52px; text-align: right; }
+  .status { text-align: center; margin-bottom: 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 12px; border-radius: 20px; background: var(--bg); color: var(--text2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+  .dot.playing { background: var(--green); animation: pulse 1s infinite; }
+  .dot.paused { background: var(--amber); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 10px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; cursor: pointer; font-family: inherit; transition: all 0.15s; min-width: 80px; }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+  .btn.green { background: var(--green); color: #fff; border-color: var(--green-dark); }
+  .btn.green:active { background: var(--green-dark); }
+  .sec-title { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  .setting-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--border); }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 14px; color: var(--text2); flex: 1; }
+  input[type=range] { -webkit-appearance: none; width: 110px; height: 4px; border-radius: 2px; background: var(--bg); outline: none; border: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green); cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--green); cursor: pointer; }
+  .val { font-size: 13px; color: var(--text); min-width: 40px; text-align: right; font-weight: 500; }
+  .add-hint { font-size: 12px; color: var(--text3); margin-bottom: 8px; line-height: 1.5; }
+  .add-hint code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 11px; }
+  textarea { width: 100%; height: 90px; font-size: 13px; font-family: monospace; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; background: var(--bg); color: var(--text); resize: vertical; outline: none; }
+  textarea:focus { border-color: var(--green); }
+  .add-bottom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .word-count { font-size: 12px; color: var(--text3); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--green-dark); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; transition: transform 0.3s; z-index: 100; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .footer { text-align: center; font-size: 11px; color: var(--text3); padding: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Deutsch für Mechaniker 🔧</h1>
+    <small>Německá slovíčka pro strojírenství</small>
+  </div>
+</div>
+
+<div class="tabs-scroll" id="catTabs"></div>
+
+<div class="main">
+
+  <div class="card">
+    <div class="word-box">
+      <div class="de-word" id="deWord">—</div>
+      <div class="cz-word" id="czWord"></div>
+    </div>
+    <div class="progress-row">
+      <div class="pb"><div class="pb-fill" id="pbFill" style="width:0%"></div></div>
+      <div class="pb-text" id="pbText">0 / 0</div>
+    </div>
+    <div class="status">
+      <span class="badge"><span class="dot" id="statusDot"></span><span id="statusText">Připraveno</span></span>
+    </div>
+    <div class="btn-row">
+      <button class="btn green" id="btnPlay" onclick="startLesson()">▶ Spustit</button>
+      <button class="btn" id="btnPause" onclick="pauseLesson()" disabled>⏸ Pauza</button>
+      <button class="btn" id="btnStop" onclick="stopLesson()" disabled>⏹ Stop</button>
+      <button class="btn" onclick="shuffleAndReset()">⇄ Zamíchat</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Nastavení</div>
+    <div class="setting-row">
+      <span class="setting-label">Pauza mezi slovíčky</span>
+      <input type="range" min="1" max="7" step="1" value="3" id="pauseSlider" oninput="updatePause(this.value)">
+      <span class="val" id="pauseVal">3 s</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Hlasitost</span>
+      <input type="range" min="0" max="1" step="0.1" value="1" id="volSlider" oninput="updateVol(this.value)">
+      <span class="val" id="volVal">100%</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Rychlost řeči</span>
+      <input type="range" min="0.5" max="1.5" step="0.1" value="0.9" id="rateSlider" oninput="updateRate(this.value)">
+      <span class="val" id="rateVal">0.9×</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Opakovat lekci</span>
+      <input type="checkbox" id="loopCheck">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Zobrazit překlad ihned</span>
+      <input type="checkbox" id="showImmediate">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Přidat vlastní slovíčka / věty</div>
+    <p class="add-hint">
+      Formát: <code>německy = česky</code>, každé na nový řádek.<br>
+      Nová kategorie: začni řádek <code>#Název kategorie</code>
+    </p>
+    <textarea id="customInput" placeholder="#Moje slovíčka
+Schraube = šroub
+Mutter = matice
+
+#Věty
+Der Bohrer ist scharf = Vrták je ostrý
+Wo ist der Schlüssel? = Kde je klíč?"></textarea>
+    <div class="add-bottom">
+      <button class="btn green" onclick="addCustomWords()">+ Přidat</button>
+      <span class="word-count" id="wordCount"></span>
+    </div>
+  </div>
+
+  <div class="footer">Funguje offline · Web Speech API · Chrome / Edge</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const VOCAB = {
+  "Ruční nářadí": [
+    ["Schraubendreher","šroubovák"],["Hammer","kladivo"],["Zange","kleště"],
+    ["Schraubenschlüssel","klíč"],["Säge","pila"],["Feile","pilník"],
+    ["Meißel","sekáč"],["Hobel","hoblík"],["Bohrer","vrták"],
+    ["Schleifpapier","brusný papír"],["Lineal","pravítko"],["Wasserwaage","vodováha"],
+    ["Maßband","metr / pásmo"],["Stechbeitel","dláto"],["Schere","nůžky"],
+    ["Pinzette","pinzeta"],["Spatel","špachtle"],["Raspel","rašple"],
+    ["Kreuzschlitzschraubendreher","křížový šroubovák"],["Flachschlitzschraubendreher","plochý šroubovák"]
+  ],
+  "Stroje": [
+    ["Fräsmaschine","frézka"],["Drehmaschine","soustruh"],["Bohrmaschine","vrtačka"],
+    ["Schleifmaschine","bruska"],["Schweißgerät","svářecí zařízení"],["Kompressor","kompresor"],
+    ["Hydraulikpresse","hydraulický lis"],["Säulenbohrmaschine","sloupová vrtačka"],
+    ["Bandschleifer","pásová bruska"],["Winkelschleifer","úhlová bruska"],
+    ["Stichsäge","kmitací pila"],["Kreissäge","kotoučová pila"],
+    ["Oberfräse","horní frézka"],["Drehbank","struh"],["Förderer","dopravník"],
+    ["Laserschneider","laserová řezačka"],["Biegemaschine","ohýbačka"],
+    ["Richtmaschine","rovnačka"],["Schermaschine","střihačka"]
+  ],
+  "Spojovací materiál": [
+    ["Schraube","šroub"],["Mutter","matice"],["Scheibe","podložka"],
+    ["Niet","nýt"],["Bolzen","čep"],["Stift","kolík"],
+    ["Passfeder","pero"],["Splint","závlačka"],["Keil","klín"],
+    ["Flansch","příruba"],["Sicherungsring","pojistný kroužek"],
+    ["Gewindestab","závitová tyč"],["Sechskantschraube","šestihranný šroub"],
+    ["Inbusschraube","šroub s vnitřním šestihranem"],["Gewindebohrer","závitník"],
+    ["Schneideisen","závitová čelist"]
+  ],
+  "Materiály": [
+    ["Stahl","ocel"],["Eisen","železo"],["Aluminium","hliník"],
+    ["Kupfer","měď"],["Messing","mosaz"],["Gusseisen","litina"],
+    ["Kunststoff","plast"],["Gummi","guma"],["Titan","titan"],
+    ["Chrom","chrom"],["Nickel","nikl"],["Beton","beton"],
+    ["Holz","dřevo"],["Keramik","keramika"],["Verbundwerkstoff","kompozitní materiál"],
+    ["Edelstahl","nerezová ocel"],["Hartmetall","tvrdokov"],["Blei","olovo"]
+  ],
+  "Měření": [
+    ["Messschieber","posuvné měřítko"],["Mikrometer","mikrometr"],
+    ["Thermometer","teploměr"],["Manometer","manometr"],
+    ["Tachometer","tachometr"],["Voltmeter","voltmetr"],
+    ["Amperemeter","ampérmetr"],["Drehmomentschlüssel","momentový klíč"],
+    ["Messgerät","měřicí přístroj"],["Tiefenmesser","hloubkoměr"],
+    ["Winkelmesser","úhloměr"],["Toleranz","tolerance"],
+    ["Maßstab","měřítko"],["Lehre","kalibr / šablona"],
+    ["Rauheitsmessgerät","drsnoměr"]
+  ],
+  "Bezpečnost": [
+    ["Schutzbrille","ochranné brýle"],["Schutzhandschuhe","ochranné rukavice"],
+    ["Schutzhelm","ochranná přilba"],["Gehörschutz","chraniče sluchu"],
+    ["Sicherheitsschuhe","bezpečnostní obuv"],["Feuerlöscher","hasicí přístroj"],
+    ["Erste Hilfe","první pomoc"],["Sicherheitsventil","bezpečnostní ventil"],
+    ["Notausschalter","nouzový vypínač"],["Warnschild","výstražná značka"],
+    ["Schutzkleidung","ochranný oděv"],["Atemschutzmaske","respirátor"]
+  ],
+  "Dílenský provoz": [
+    ["Werkstatt","dílna"],["Lager","sklad"],["Werkzeugkiste","nástrojová skříňka"],
+    ["Werkzeugschrank","nástrojová skříň"],["Ersatzteile","náhradní díly"],
+    ["Wartung","údržba"],["Reparatur","oprava"],["Inspektion","prohlídka"],
+    ["Schmiermittel","mazivo"],["Kühlmittel","chladicí kapalina"],
+    ["Ölwechsel","výměna oleje"],["Dichtung","těsnění"],["Lager","ložisko"],
+    ["Riemen","řemen"],["Kette","řetěz"],["Zahnrad","ozubené kolo"]
+  ],
+  "Věty": [
+    ["Der Bohrer ist stumpf","Vrták je tupý"],
+    ["Die Maschine ist kaputt","Stroj je rozbitý"],
+    ["Bitte das Öl wechseln","Prosím vyměňte olej"],
+    ["Wo ist der Schraubenschlüssel?","Kde je klíč?"],
+    ["Vorsicht, heiße Oberfläche!","Pozor, horký povrch!"],
+    ["Das Teil muss nachgemessen werden","Díl musí být přeměřen"],
+    ["Die Toleranz ist überschritten","Tolerance je překročena"],
+    ["Schalte die Maschine aus","Vypni stroj"],
+    ["Welche Größe brauchen Sie?","Jakou velikost potřebujete?"],
+    ["Das Werkzeug ist defekt","Nářadí je vadné"],
+    ["Bitte das Lager schmieren","Prosím namažte ložisko"],
+    ["Wie viel Drehmoment?","Kolik utahovacího momentu?"],
+    ["Ich brauche einen neuen Bohrer","Potřebuji nový vrták"],
+    ["Die Schraube ist zu fest","Šroub je příliš utažen"],
+    ["Wann ist die nächste Wartung?","Kdy je příští údržba?"]
+  ]
+};
+
+let customCategories = {};
+let activeCategory = "Vše";
+let allWords = [];
+let currentQueue = [];
+let currentIndex = 0;
+let isPlaying = false;
+let isPaused = false;
+let timeoutId = null;
+let pauseSec = 3;
+let vol = 1;
+let rate = 0.9;
+
+function getCombined() {
+  return Object.assign({}, VOCAB, customCategories);
+}
+
+function buildAllWords() {
+  const combined = getCombined();
+  if (activeCategory === "Vše") {
+    allWords = [];
+    for (const cat of Object.values(combined)) allWords.push(...cat);
+  } else {
+    allWords = [...(combined[activeCategory] || [])];
+  }
+  updateWordCount();
+}
+
+function buildTabs() {
+  const combined = getCombined();
+  const cats = ["Vše", ...Object.keys(combined)];
+  document.getElementById("catTabs").innerHTML = cats.map(c =>
+    `<button class="tab${c===activeCategory?' active':''}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">` +
+    (c === "Vše" ? `Vše (${Object.values(combined).flat().length})` : c) +
+    `</button>`
+  ).join("");
+}
+
+function selectCat(cat) {
+  activeCategory = cat;
+  if (isPlaying) stopLesson();
+  buildTabs();
+  buildAllWords();
+  currentIndex = 0;
+  updateProgress();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function shuffleAndReset() {
+  buildAllWords();
+  currentQueue = shuffle([...allWords]);
+  currentIndex = 0;
+  updateProgress();
+  showWord("—","",false);
+}
+
+function updateProgress() {
+  const total = currentQueue.length || allWords.length;
+  const idx = currentIndex;
+  const pct = total ? Math.round((idx/total)*100) : 0;
+  document.getElementById("pbFill").style.width = pct+"%";
+  document.getElementById("pbText").textContent = idx+" / "+total;
+}
+
+function updateWordCount() {
+  document.getElementById("wordCount").textContent = "Celkem: "+allWords.length+" slovíček";
+}
+
+function showWord(de, cz, showCz) {
+  document.getElementById("deWord").textContent = de;
+  const czEl = document.getElementById("czWord");
+  czEl.textContent = showCz ? cz : "";
+}
+
+function setStatus(state, text) {
+  const dot = document.getElementById("statusDot");
+  dot.className = "dot" + (state==="playing"?" playing":state==="paused"?" paused":"");
+  document.getElementById("statusText").textContent = text;
+}
+
+function speak(text, lang, onEnd) {
+  if (!window.speechSynthesis) { setTimeout(onEnd, 800); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.volume = vol;
+  u.rate = rate;
+  u.pitch = 1;
+  u.onend = onEnd;
+  u.onerror = () => setTimeout(onEnd, 300);
+  // small delay helps mobile browsers
+  setTimeout(() => window.speechSynthesis.speak(u), 50);
+}
+
+function playNext() {
+  if (!isPlaying || isPaused) return;
+  if (currentIndex >= currentQueue.length) {
+    if (document.getElementById("loopCheck").checked) {
+      currentQueue = shuffle([...allWords]);
+      currentIndex = 0;
+    } else {
+      stopLesson();
+      showWord("✓ Hotovo!","",false);
+      setStatus("","Lekce dokončena");
+      return;
+    }
+  }
+  const [de, cz] = currentQueue[currentIndex];
+  const showNow = document.getElementById("showImmediate").checked;
+  showWord(de, cz, showNow);
+  updateProgress();
+  speak(de, "de-DE", () => {
+    if (!isPlaying || isPaused) return;
+    showWord(de, cz, true);
+    speak(cz, "cs-CZ", () => {
+      if (!isPlaying || isPaused) return;
+      currentIndex++;
+      updateProgress();
+      timeoutId = setTimeout(playNext, pauseSec * 1000);
+    });
+  });
+}
+
+function startLesson() {
+  if (isPaused) { resumeLesson(); return; }
+  buildAllWords();
+  currentQueue = shuffle([...allWords]);
+  currentIndex = 0;
+  isPlaying = true;
+  isPaused = false;
+  document.getElementById("btnPlay").disabled = true;
+  document.getElementById("btnPause").disabled = false;
+  document.getElementById("btnStop").disabled = false;
+  setStatus("playing","Přehrávám...");
+  playNext();
+}
+
+function pauseLesson() {
+  if (!isPlaying) return;
+  isPaused = true;
+  clearTimeout(timeoutId);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  const btn = document.getElementById("btnPlay");
+  btn.textContent = "▶ Pokračovat";
+  btn.disabled = false;
+  document.getElementById("btnPause").disabled = true;
+  setStatus("paused","Pozastaveno");
+}
+
+function resumeLesson() {
+  isPaused = false;
+  const btn = document.getElementById("btnPlay");
+  btn.textContent = "▶ Spustit";
+  btn.disabled = true;
+  document.getElementById("btnPause").disabled = false;
+  setStatus("playing","Přehrávám...");
+  playNext();
+}
+
+function stopLesson() {
+  isPlaying = false;
+  isPaused = false;
+  clearTimeout(timeoutId);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  currentIndex = 0;
+  const btn = document.getElementById("btnPlay");
+  btn.textContent = "▶ Spustit";
+  btn.disabled = false;
+  document.getElementById("btnPause").disabled = true;
+  document.getElementById("btnStop").disabled = true;
+  showWord("—","",false);
+  updateProgress();
+  setStatus("","Připraveno");
+}
+
+function updatePause(v) { pauseSec = parseInt(v); document.getElementById("pauseVal").textContent = v+" s"; }
+function updateVol(v) { vol = parseFloat(v); document.getElementById("volVal").textContent = Math.round(v*100)+"%"; }
+function updateRate(v) { rate = parseFloat(v); document.getElementById("rateVal").textContent = parseFloat(v).toFixed(1)+"×"; }
+
+function addCustomWords() {
+  const text = document.getElementById("customInput").value.trim();
+  if (!text) return;
+  let currentCat = "Vlastní";
+  let added = 0;
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (!t) continue;
+    if (t.startsWith("#")) {
+      currentCat = t.slice(1).trim() || "Vlastní";
+      if (!customCategories[currentCat]) customCategories[currentCat] = [];
+    } else if (t.includes("=")) {
+      const idx = t.indexOf("=");
+      const de = t.slice(0, idx).trim();
+      const cz = t.slice(idx+1).trim();
+      if (de && cz) {
+        if (!customCategories[currentCat]) customCategories[currentCat] = [];
+        customCategories[currentCat].push([de, cz]);
+        added++;
+      }
+    }
+  }
+  document.getElementById("customInput").value = "";
+  buildTabs();
+  buildAllWords();
+  showToast("Přidáno " + added + " slovíček ✓");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// Init
+buildTabs();
+buildAllWords();
+currentQueue = shuffle([...allWords]);
+updateProgress();
+</script>
+</body>
+</html>
